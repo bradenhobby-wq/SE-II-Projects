@@ -44,16 +44,15 @@ Criteria
 - **FR-003**: The form does not let you order more items than are in stock
 - **FR-004**: The form decreases `Product.currentStock` by the amount ordered
 - **FR-005**: `availableItems` contains all of the products in `CommonItems` with a `currentStock` > 0. `allItems` is just retrieved from `CommonItems`.
-- **FR-006**: When the customer checks out, a CustomerOrder is created with the `orderDate`, `orderName`, `customer`, `order`, and `authorizer` attributes set
+- **FR-006**: When the customer checks out, a CustomerOrder is created with the `orderDate`, `customer`, `order`, and `authorizer` attributes set
 - **FR-007**: In the created CustomerOrder, `orderDate` is set as the date at the time of the order
 - **FR-008**: In the created CustomerOrder, `customer` is set as the customer that checked out
 - **FR-009**: In the created CustomerOrder, `authorizer` is set as as "Automated Transaction" 
-- **FR-010**: In the created CustomerOrder, `orderName` is passed as "Online Order by [Customer name] on [Order Date]"
-- **FR-011**: In the created CustomerOrder, `order` is set with one `Merchandise` object per line of the order
+- **FR-011**: In the created CustomerOrder, `order` is set with one `OrderLineItem` object per line of the order
 - **FR-012**: Each line of the order in the shopping cart will have the product name, quantity ordered, and total price of the items
 - **FR-013**: Each item shown in the search results will show its price, product description, and number in stock
 - **FR-014**: When a customer puts even a single item in their shopping cart, a customerOrder is created, with its id stored as `orderId` in `CustomerUser` and `finishingOrder` in `CustomerUser` being set to true.
-- **FR-015**: When a customer adds a product to their shopping cart, a `Merchandise` object is created whose `cases` attributes is set to 1 and whose `qtyPerCase` attribute is set to the value in the input field `quantity`.
+- **FR-015**: When a customer adds a product to their shopping cart, a `OrderLineItem` object is created whose `cases` attributes is set to 1 and whose `qtyPerCase` attribute is set to the value in the input field `quantity`.
 
 ## Key Entities
 - **Available Items**: Only contains the items that are in stock.
@@ -241,13 +240,13 @@ Not found / not owned: 404 (do not use 403 )
 - **Heading / Purpose:** "View Shopping Cart" - allows customers to view their shopping cart before checking out.
 - **Primary action** **"Proceed to Checkout"** `checkout` - navigates to the checkout page.
 - **Fields & Controls:**
-    - Display field: `totalPrice` (read-only, test, calculated by adding up the prices of each of the `Merchandise` objects in `order[]`, displays as "Total Price: [totalPrice]")
-    - Read-only list: `order[]` (`CustomerOrder.order` retrieved using the CustomerOrderId of the `CustomerUser`. `Product` is retrieved for each `Merchandise` object using `Merchandise.upc`)
+    - Display field: `totalPrice` (read-only, test, calculated by adding up the prices of each of the `OrderLineItem` objects in `order[]`, displays as "Total Price: [totalPrice]")
+    - Read-only list: `order[]` (`CustomerOrder.order` retrieved using the CustomerOrderId of the `CustomerUser`. `Product` is retrieved for each `OrderLineItem` object using `OrderLineItem.upc`)
         - Display field: `order[].price` (read-only, text; displays `Unit Price: [value]`)
         - Display field: `Product.name` (read-only, text, displays `[value]`)
         - Display field: `Product.productDescription` (read-only, text, displays `[value]`)
         - Display field: `order[].totalPrice` (read-only, text, displays `Total Price: [value])
-    - Button: `removeMerchandise` (removes this row from `order[]`) with `aria-label="Remove from Shopping Cart"`
+    - Button: `removeOrderLineItem` (removes this row from `order[]`) with `aria-label="Remove from Shopping Cart"`
     - Secondary action: **"Cancel"** button - routes back to `/app/CustomerOrdering`
 - **Empty State:** "No items in Shopping Cart. Add items to checkout."
 
@@ -256,8 +255,8 @@ Not found / not owned: 404 (do not use 403 )
 - **Heading / Purpose:** "Finalize Order" - allows customers to checkout, completing their order.
 - **Primary action** **"Checkout"** `checkout` - navigates to the payment successful page.
 - **Fields & Controls:**
-    - Display field: `totalPrice` (read-only, text, calculated by adding up the prices of each of the `Merchandise` objects in `order[]`, displays as "Total Price: [totalPrice]")
-    - Read-only list: `order[]` (`CustomerOrder.order` retrieved using the CustomerOrderId of the `CustomerUser`. `Product` is retrieved for each `Merchandise` object using `Merchandise.upc`)
+    - Display field: `totalPrice` (read-only, text, calculated by adding up the prices of each of the `OrderLineItem` objects in `order[]`, displays as "Total Price: [totalPrice]")
+    - Read-only list: `order[]` (`CustomerOrder.order` retrieved using the CustomerOrderId of the `CustomerUser`. `Product` is retrieved for each `OrderLineItem` object using `OrderLineItem.upc`)
         - Display field: `order[].price` (read-only, text; displays `Unit Price: [value]`)
         - Display field: `order[].quantity` (read-only, text; displays `Quantity: [value]`)
         - Display field: `Product.name` (read-only, text, displays `[value]`)

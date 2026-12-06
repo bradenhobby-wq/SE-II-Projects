@@ -9,45 +9,45 @@
 ## User Stories
 
 ### US-12.1: Add Warehouse
-**As a** company manager
+**As a** Company Manager
 **I want to** create warehouses
 **So that** I can have inventory systems for all of my warehouses
 
 **Priority:** P1
-**Independent test:** A company manager creates a new `Warehouse`
+**Independent test:** A Company Manager creates a new `Warehouse`
 **Acceptance scenarios:** see ### US-12.1 under Acceptance
 Criteria
 
 ### US-12.2: Update Warehouse
-**As a** company manager
+**As a** Company Manager
 **I want to** update information about a warehouse
 **So that** the warehouse system is up to date
 
 **Priority:** P1
-**Independent test:** A company manager edits the information about a warehouse
+**Independent test:** A Company Manager edits the information about a warehouse
 **Acceptance scenarios:** see ### US-12.2 under Acceptance
 Criteria
 
 ### US-12.3: Deactivate Warehouse
-**As a** company manager
+**As a** Company Manager
 **I want to** deactivate warehouses from the database
 **So that** out of use warehouses don't clutter up the screen
 
 **Priority:** P1
-**Independent test:** A company manager deactivates an existing warehouse
+**Independent test:** A Company Manager deactivates an existing warehouse
 **Acceptance scenarios:** see ### US-12.3 under Acceptance
 Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: System MUST only allow a company manager to view the warehouses. However, they cannot edit a warehouse outside of deactivating it.
-- **FR-002**: Company managers can only view the warehouses under their company.
-- **FR-003**: Only `address`, `capacity`, `name`, and `numOfAisles` are required to create a `Warehouse`.
-- **FR-004**: `operatingHours` must describe what days and what hours the warehouse is open as well as any exceptions to those rules.
-- **FR-005**: Only warehouse managers can edit a `Warehouse`. However, they can only view their warehouse.
-- **FR-006**: Only the fields completed in the edit form are actually saved to the object
-- **FR-007**: Only active objects are displayed in the UI
-- **FR-008**: Each Employee will only be shown the information for its warehouse (as shown by its warehouse id). Each Customer can select products from whichever warehouse they want.
+- **FR-001**: System MUST only allow a Company Manager to view all warehouses. Warehouse managers can edit their warehouse only.
+- **FR-003**: Company Managers can only view and edit the warehouses under their company.
+- **FR-004**: Only `address`, `capacity`, `name`, and `numOfAisles` are required to create a `Warehouse`.
+- **FR-005**: `operatingHours` must describe what days and what hours the warehouse is open as well as any exceptions to those rules.
+- **FR-006**: Only warehouse Warehouse Managers can edit a `Warehouse`. However, they can only view their warehouse.
+- **FR-007**: Only the fields completed in the edit form are actually saved to the object
+- **FR-008**: Only active objects are displayed in the UI
+- **FR-009**: Each Employee will only be shown the information for its warehouse (as shown by its warehouse id). Each Customer can select products from whichever warehouse they want.
 
 
 ## Key Entities
@@ -60,7 +60,7 @@ Criteria
 | `address` | STRING(255) | Required; follows postal service format |
 | `name` | STRING(50) | Required |
 | `warehouseDescription` | STRING(500) | Optional; contains any descriptive info about the warehouse deemed necessary |
-| `managerName` | STRING(50) | Optional |
+| `Warehouse ManagerName` | STRING(50) | Optional |
 | `forkliftCount` | INTEGER | Optional |
 | `capacity` | STRING(255) | Required; Describes how much/what kind of inventory the warehouse can hold |
 | `numOfAisles` | INTEGER | Required |
@@ -74,19 +74,19 @@ Criteria
 
 ### US-12.1 — Add Warehouse
 #### Scenario: Warehouse Successfully Added
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager has logged in and navigated to the warehouse page
 * **When** they submit the form to add warehouse
 * **And** they fill out the address, capacity, and number of aisles fields
 * **Then** a warehouse object is created
 * **And** the system responds "[Warehouse Name] warehouse successfully added"
 #### Scenario: Not All Required Fields Filled Out
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager has logged in and navigated to the warehouse page
 * **When** they submit the form to add warehouse
 * **And** they do NOT fill out the address, capacity, and number of aisles fields
 * **Then** a warehouse object is NOT created
 * **And** the system responds "Complete the following fields: [empty fields]"
 #### Scenario: Cancel Button Clicked
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager has logged in and navigated to the warehouse page
 * **When** they are filling out the form to add a warehouse object
 * **And** they click the cancel button
 * **Then** the warehouse is NOT created
@@ -94,12 +94,12 @@ Criteria
 
 ### US-12.2 — Update Warehouse
 #### Scenario: Information Successfully Updated
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager or Warehouse Manager has logged in and navigated to the warehouse page
 * **When** they submit the form to edit a warehouse page
 * **Then** the warehouse is updated
 * **And** the system responds "[Warehouse Name] warehouse successfully updated"
 #### Scenario: Cancel Button Clicked
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager or Warehouse Manager has logged in and navigated to the warehouse page
 * **When** they are filling out the form to edit a warehouse object
 * **And** they click the cancel button
 * **Then** the warehouse is NOT updated
@@ -107,7 +107,7 @@ Criteria
 
 ### US-12.3 — Deactivate Warehouse
 #### Scenario: Employee Sucessfully Deactivates Warehouse
-* **Given** a company manager has logged in and navigated to the warehouse page
+* **Given** a Company Manager has logged in and navigated to the warehouse page
 * **When** they confirm that they want to deactivate a warehouse object
 * **Then** `Warehouse.active` is changed to false
 * **And** the System responds "[Warehouse Name] warehouse successfully deactivated"
@@ -127,10 +127,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Manager` |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Warehouse Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Company Manager` or `Warehouse Manager` |
 | **Create scope** | New `Warehouse` objects can only be created by a user whose `req.user.employee.role` equals `Company Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Warehouse Manager` → `404` (not `403`) |
+| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Warehouse Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |
@@ -148,7 +148,7 @@ controller |
 {
   "address": "Pickles Drive, Pennslyvania",
   "warehouseDescription": "George has a lot of pickles.",
-  "managerName": "George",
+  "Warehouse ManagerName": "George",
   "forkliftCount": 7,
   "capacity": "Can hold 523 pickle jars.",
   "numOfAisles": 123,
@@ -164,7 +164,7 @@ Success response ( 200 / 201 ):
 {
   "address": "Pickles Drive, Pennslyvania",
   "warehouseDescription": "George has a lot of pickles.",
-  "managerName": "George",
+  "Warehouse ManagerName": "George",
   "forkliftCount": 7,
   "capacity": "Can hold 523 pickle jars.",
   "numOfAisles": 123,
@@ -188,7 +188,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Primary Action:** **Add New Warehouse** `add` - opens the creation dialog/form
 - **Fields & Controls:**
     - Search input with `aria-label="Search Warehouses"`
-    - Table/Grid displaying `address`, `warehouseDescription`, `managerName`, and `email`
+    - Table/Grid displaying `address`, `warehouseDescription`, `Warehouse ManagerName`, and `email`
     - Item row actions: **Edit** (`aria-label="Edit Warehouse"`), **Deactivate** (`aria-label="Deactivate Warehouse"`)
 - **Empty state:** "No Warehouses found. Click 'Add New Warehouse' to get started."
 - **Loading / error:** Displays skeleton table while fetching; `<v-alert type="error">` with message "Failed to load Warehouses. Please refresh." on network or server failure.
@@ -203,7 +203,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Fields & Controls:**
     - Input field: `address` (required, text) with `aria-label="Warehouse Address"`
     - Input field: `warehouseDescription` (required, text) with `aria-label="Description"`
-    - Input field: `managerName` (required, text) with `aria-label="Manager Name"`
+    - Input field: `Warehouse ManagerName` (required, text) with `aria-label="Warehouse Manager Name"`
     - Input field: `forkliftCount` (required, integer) with `aria-label="Number of Forklifts"`
     - Input field: `capacity` (required, text) with `aria-label="Capacity Description"`
     - Input field: `numOfAisles` (required, integer) with `aria-label="Number of Aisles"`

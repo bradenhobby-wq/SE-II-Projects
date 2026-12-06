@@ -116,7 +116,7 @@ Documented deferrals — not security holes by omission in the teaching model, b
 ### Positive
 
 - Single enforcement point (`authenticate` + authorization helpers) — easy to audit and test.
-- Gherkin scenarios in Features 1–4 map directly to security behavior (401, 404, ownership).
+- Gherkin scenarios in Features 1–10, 12-13 map directly to security behavior (401, 404, ownership).
 - Revocable sessions without Redis or a dedicated token blacklist.
 - 404-on-cross-user pattern reduces information leakage in a shared-database multi-user app.
 - Centralized helpers prevent scope-check drift across controllers.

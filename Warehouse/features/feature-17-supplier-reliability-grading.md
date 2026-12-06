@@ -8,7 +8,7 @@
 
 ## User Stories
 ### US-17.1: Search For Supplier's Consistency Metrics
-**As a** manager
+**As a** Warehouse Manager
 **I want to** be able to see how consistently suppliers have been delivering shipments
 **So that** I can check the reliability of suppliers
 
@@ -19,7 +19,7 @@ Criteria
 
 
 ### US-17.2: Sort Suppliers Based On Consistency Metrics
-**As a** manager
+**As a** Warehouse Manager
 **I want to** be able to sort suppliers based on their consistency
 **So that** I can compare the reliability of suppliers
 
@@ -30,7 +30,7 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: ONLY "Managers" and "Company Managers" are ALLOWED to access the "Supplier Consistency" page
+- **FR-001**: ONLY "Warehouse Managers" and "Company Managers" are ALLOWED to access the "Supplier Consistency" page
 - **FR-002**: `SupplierConsistency` objects are generated automatically by sorting through the suppliers `receivedOrderHistory`
 - **FR-003**: `missingQuantity` is calculated by looking at the Received Order History for that `Supplier`
 - **FR-004**: `missingCost` is calculated by looking at the Received Order History for that `Supplier`
@@ -59,51 +59,51 @@ Criteria
 
 ### US-17.1 — Search For Supplier's Consistency Metrics
 #### Scenario: Search Results Relevant
-* **Given** a manager has navigated to the "Supplier Reliability Grading" page
-* **When** the manager searches for a supplier and provides a timespan
+* **Given** a Warehouse Manager has navigated to the "Supplier Reliability Grading" page
+* **When** the Warehouse Manager searches for a supplier and provides a timespan
 * **Then** exact matches for that supplier appear at the top, followed by partial matches
 * **And** there are no more than 20 search results
 #### Scenario: Correct Daily Supplier Reliability Grading Metrics Shown
-* **Given** a manager has navigated to the "Supplier Reliability Grading" page
-* **When** the manager searches for a supplier and provides a timespan
+* **Given** a Warehouse Manager has navigated to the "Supplier Reliability Grading" page
+* **When** the Warehouse Manager searches for a supplier and provides a timespan
 * **Then** the items that appear show all four "Supplier Reliability Grading" stats
 #### Scenario: Name Or Timeframe Not Provided
-* **Given** a manager has navigated to the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has navigated to the "Supplier Reliability Grading" page
 * **When** they search for a supplier but do not provide a timespan or supplier name
 * **Then** the System responds "Must specify the timeframe and supplier name"
 
 
 ### US-17.2 — Sort Suppliers Based On Consistency Metrics
 #### Scenario: Search Results Sorted By Missing Quantity In Ascending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Quantity" in ascending order
 * **Then** the search results are sorted by missing quantity from least to greatest
 #### Scenario: Search Results Sorted By Missing Quantity In Descending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Quantity" in descending order
 * **Then** the search results are sorted by missing quantity from greatest to least
 #### Scenario: Search Results Sorted By Missing Cost In Ascending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Cost" in ascending order
 * **Then** the search results are sorted by missing cost from least to greatest
 #### Scenario: Search Results Sorted By Missing Cost In Descending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Cost" in descending order
 * **Then** the search results are sorted by missing cost from greatest to least
 #### Scenario: Search Results Sorted By Missing Quantity Percentage In Ascending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Quantity Percentage" in ascending order
 * **Then** the search results are sorted by missing quantity percentage from least to greatest
 #### Scenario: Search Results Sorted By Missing Quantity Percentage In Descending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Quantity Percentage" in descending order
 * **Then** the search results are sorted by missing quantity percentage from greatest to least
 #### Scenario: Search Results Sorted By Missing Cost Percentage In Ascending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Cost Percentage" in ascending order
 * **Then** the search results are sorted by missing cost percentage from least to greatest
 #### Scenario: Search Results Sorted By Missing Cost Percentage In Descending Order
-* **Given** a manager has searched for a supplier on the "Supplier Reliability Grading" page
+* **Given** a Warehouse Manager has searched for a supplier on the "Supplier Reliability Grading" page
 * **When** they click the button to sort by "Missing Cost Percentage" in descending order
 * **Then** the search results are sorted by missing cost percentage from greatest to least
 
@@ -121,8 +121,8 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

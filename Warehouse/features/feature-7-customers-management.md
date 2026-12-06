@@ -8,7 +8,7 @@
 
 ## User Stories
 ### US-7.1: Add Customers
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** be able to add frequent customers
 **So that** customers can create their account and easily order from us
 
@@ -28,7 +28,7 @@ Criteria
 Criteria
 
 ### US-7.3: Edit Customers
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** be able to edit customers
 **So that** customer information stays updated
 
@@ -38,7 +38,7 @@ Criteria
 Criteria
 
 ## US-7.4: Deactivate Customers
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** be able to deactivate customers
 **So that** customers who no longer order from us don't clutter our search results
 
@@ -48,7 +48,7 @@ Criteria
 Criteria
 
 ## US-7.5: Search Customers
-**As a** shipping clerk
+**As a** shipping clerk, warehouse manager, or company manager
 **I want to** be able to search customers
 **So that** I can find information about our clients easily
 
@@ -59,13 +59,13 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: System MUST only allow shipping clerks to edit, update, or deactivate customers
+- **FR-001**: System MUST only allow shipping clerks and warehouse managers to edit, update, or deactivate customers. A company manager may view and search customers. 
 - **FR-002**: A name, address, email, and id is required to create a `Customer`
 - **FR-003**: Only the fields completed in the edit form are actually saved to the object
 - **FR-004**: The password must have at least one special character, one lower case letter, one upper case letter, and one number. It must also be 15+ characters long
 - **FR-005**: Only the fields completed in the edit form are actually saved to the object
 - **FR-006**: Only active objects are displayed in the UI
-- **FR-007**: The shipping clerk cannot edit the customer's password, but they can edit the other information
+- **FR-007**: The shipping clerk and warehouse manager cannot edit the customer's password, but they can edit the other information
 - **FR-008**: A strong password will automatically be assigned to the customer as a temporary password, but the customer will be prompted to change their password when they click the link in the email.
 
 ## Key Entities
@@ -159,10 +159,10 @@ Attributes
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Create scope** | New `Customer` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Shipping Clerk` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk`, `Company Manager`, or `Warehouse Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Create scope** | New `Customer` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Shipping Clerk` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

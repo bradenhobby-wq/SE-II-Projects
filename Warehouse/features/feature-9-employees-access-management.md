@@ -7,12 +7,12 @@
 
 ## User Stories
 ### US-9.1: Add Employees
-**As a** manager
+**As a** Warehouse Manager
 **I want to** be able to add employees
 **So that** the employees list can be updated
 
 **Priority:** P1
-**Independent test:** The manager adds a new employee with a valid password
+**Independent test:** The Warehouse Manager adds a new employee with a valid password
 **Acceptance scenarios:** see ### US-9.1 under Acceptance
 Criteria
 
@@ -27,7 +27,7 @@ Criteria
 Criteria
 
 ### US-9.3: Deactivate Employees
-**As a** manager
+**As a** Warehouse Manager
 **I want to** deactivate employees from the database
 **So that** old employees do not have access anymore
 
@@ -37,7 +37,7 @@ Criteria
 Criteria
 
 ### US-9.4: Search Employees
-**As a** manager
+**As a** Warehouse Manager
 **I want to** search the employees
 **So that** I can easily access their information
 
@@ -48,15 +48,15 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: Managers ALONE are ALLOWED TO search employees by name or id
+- **FR-001**: Warehouse Managers ALONE are ALLOWED TO search employees by name or id
 - **FR-002**: Employees CANNOT update their role or employee id
-- **FR-003**: The six roles are: 1. "Inventory Clerk" 2. "Warehouse Worker" 3. "Shipping Clerk" 4. "Driver" 5. "Manager" 6. "Company Manager"
-- **FR-004**: The manager enters in the information for the employees. All fields except for employee id and password are required
+- **FR-003**: The six roles are: 1. "Inventory Clerk" 2. "Warehouse Worker" 3. "Shipping Clerk" 4. "Driver" 5. "Warehouse Manager" 6. "Company Manager"
+- **FR-004**: The Warehouse Manager enters in the information for the employees. All fields except for employee id and password are required
 - **FR-005**: If the employee changes their password when editing their information, they must provide a verification code from their email
 - **FR-007**: Only the fields completed in the edit form are actually saved to the object
 - **FR-008**: The variable `warehouseId` is assigned automatically under creation. It is equal to the id of warehouse of the employee of the person who created this employee.
 - **FR-009**: The employee will be emailed a temporary password when their account is first created. They will be taken to the forgot password page
-- **FR-010**: The employee can only update their password, while the manager can update and see everything else
+- **FR-010**: The employee can only update their password, while the Warehouse Manager can update and see everything else
 
 ## Key Entities
 - **Employee**: A worker for the warehouse who is allowed to perform certain tasks on the app
@@ -78,19 +78,19 @@ Criteria
 
 ### US-9.1 — Add Employees
 #### Scenario: Employee Successfully Added
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they submit the form to add an employee
 * **And** they DID specify the name, email, or role of an employee
 * **Then** an employee account is created
 * **And** the system responds "[Employee Name] successfully added"
 #### Scenario: Not All Required Fields Filled Out
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they submit the form to add an employee
 * **And** they DID NOT specify either the name, email, or role of an employee
 * **Then** an employee account is NOT created
 * **And** the system responds "Complete the following fields: [empty fields]"
 #### Scenario: Cancel Button Clicked
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they are filling out the form to add an employee
 * **And** they click the cancel button
 * **Then** an employee account is NOT created
@@ -98,7 +98,7 @@ Criteria
 
 ### US-9.2 — Update Employees
 #### Scenario: Information Successfully Updated
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they submit the form to edit an employee's information
 * **Then** the employee account is updated
 * **And** the system responds "[Employee Name] successfully updated"
@@ -121,7 +121,7 @@ Criteria
 * **Then** they are NOT logged in and the API returns '400'
 * **And** the system responds "Password must be 15+ characters long and have one uppercase letter, lowercase letter, symbol, and number."
 #### Scenario: Cancel Button Clicked
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they are filling out the form to edit an employee
 * **And** they click the cancel button
 * **Then** the employee account is NOT updated
@@ -129,15 +129,15 @@ Criteria
 
 ### US-9.3 — Deactivate Employees
 #### Scenario: Employee Sucessfully Deactivated
-* **Given** a manager has logged in and navigated to the employees page
+* **Given** a Warehouse Manager has logged in and navigated to the employees page
 * **When** they confirm that they want to deactivate an employee
 * **Then** that employee no longer shows up on the employees page and `active` is changed to false
 * **And** the System responds "[Employee Name] successfully deactivated"
 
 ### US-9.4 — Search Employees
 #### Scenario: Matching Search Results Appear For Name
-* **Given** a manager has logged in and navigated to the employees page 
-* **When** the manager searches for an employee by `employeeId`, `name`, and/or `role`
+* **Given** a Warehouse Manager has logged in and navigated to the employees page 
+* **When** the Warehouse Manager searches for an employee by `employeeId`, `name`, and/or `role`
 * **Then** exact matches appear first in the search results followed by partial results
 * **And** there are no more than 10 search results
 
@@ -156,10 +156,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Manager` |
-| **Create scope** | New `Employee` objects can only be created by a user whose `req.user.employee.role` equals `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Warehouse Manager` or `Company Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Warehouse Manager` |
+| **Create scope** | New `Employee` objects can only be created by a user whose `req.user.employee.role` equals `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |
@@ -217,7 +217,7 @@ Not found / not owned: 404 (do not use 403 )
 
 ### View: Create/Edit Employees - route `/app/employees/[new|id]`
 
-- **Heading / Purpose:** "Create/Edit Employees" - allows managers to specify properties for an Employee. This page is for `Employees` with the role of `Manager`.
+- **Heading / Purpose:** "Create/Edit Employees" - allows Warehouse Managers to specify properties for an Employee. This page is for `Employees` with the role of `Warehouse Manager`.
 - **Primary action** **"Save Employee"** `save` - validates inputs and submits `POST`/`PUT` payload.
 - **Fields & Controls:**
     - Input field: `name` (required, text) with `aria-label="Name"`

@@ -69,12 +69,11 @@
 ### `SupplierOrder` table
 | Field | Type | Rules |
 |-------|------|-------|
-| `orderName` | STRING(50) | Required |
 | `orderDate` | STRING(10) | Required |
-| `orderNumber` | INTEGER PK | Auto-increment |
+| `poNumber` | INTEGER PK | Auto-increment |
 | `supplierNumber` | INTEGER | Required |
 | `email` | STRING(50) | Required |
-| `poNumber` | STRING(50) | Required |
+| `supplierNumber` | STRING(50) | Required |
 | `order` | MERCHANDISE LIST | Required, dynamically sized |
 | `totalQty` | INTEGER |  Required, calculate based on `order` |
 | `totalCost` | INTEGER | Required, calculate based on `order` |
@@ -84,11 +83,10 @@
 ### `BillOfLading` table
 | Field | Type | Rules |
 |-------|------|-------|
-| `orderName` | STRING(50) | Required |
 | `orderDate` | STRING(50) | Required |
 | `shippedDate` | STRING(50) | Required |
-| `orderNumber` | STRING(50) PK | Auto-increment, is the equavilent of an id |
-| `poNumber` | STRING(50) | Required |
+| `poNumber` | STRING(50) PK | Auto-increment, is the equavilent of an id |
+| `supplierNumber` | STRING(50) | Required |
 | `orders` | MERCHANDISE LIST | Default null, dynamically sized, not required upon initialization |
 | `totalQty` | INTEGER | Default 0, calculated based on `orders` |
 | `totalCost` | INTEGER | Default 0, calculated based on `orders` |
@@ -126,7 +124,6 @@
 ### `CustomerOrder` table
 | Field | Type | Rules |
 |-------|------|-------|
-| `orderName` | STRING(50) |
 | `orderDate` | STRING(20) | Required |
 | `customerId` | CUSTOMER | Required |
 | `order` | MERCHANDISE LIST | Required |
@@ -154,7 +151,7 @@
 | `warehouseId` | INTEGER | Id of the warehouse in the current session |
 | `active` | BOOLEAN | Default true |
 
-### `Merchandise` table
+### `OrderLineItem` table
 | Field | Type | Rules |
 |-------|------|-------|
 | `upc` | STRING(30) | Required |
@@ -201,7 +198,7 @@
 | `address` | STRING(255) | Required; follows postal service format |
 | `name` | STRING(50) | Required |
 | `warehouseDescription` | STRING(500) | Optional; contains any descriptive info about the warehouse deemed necessary |
-| `managerName` | STRING(50) | Optional |
+| `Warehouse ManagerName` | STRING(50) | Optional |
 | `forkliftCount` | INTEGER | Optional |
 | `capacity` | STRING(255) | Required; Describes how much/what kind of inventory the warehouse can hold |
 | `numOfAisles` | INTEGER | Required |

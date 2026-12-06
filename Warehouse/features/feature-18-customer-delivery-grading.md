@@ -8,7 +8,7 @@
 
 ## User Stories
 ### US-18.1: Search For Customer Delivery Consistency Metrics
-**As a** manager
+**As a** Warehouse Manager
 **I want to** be able to see consistency metrics when delivering to specific customers/drivers
 **So that** I can check the consistency of our shipping
 
@@ -19,7 +19,7 @@ Criteria
 
 
 ### US-18.2: Sort Search Results Based On Consistency Metrics
-**As a** manager
+**As a** Warehouse Manager
 **I want to** be able to sort the search results based on the consistency metrics
 **So that** I can check the consistency of our deliveries side-by-side
 
@@ -30,7 +30,7 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: ONLY "Managers" and "Company Managers" are ALLOWED to access the "Customer Delivery Grading" page
+- **FR-001**: ONLY "Warehouse Managers" and "Company Managers" are ALLOWED to access the "Customer Delivery Grading" page
 - **FR-002**: Each customer and driver will have their own `DeliveryGrading` object. When a CustomerOrder's `orderDelivered` variable is toggled to "true," add to the `DeliveryGrading` object for that customer and that driver (creating a new `DeliveryGrading` object if one doesn't exist).
 - **FR-003**: `missingQuantity` is calculated by iterating through the `missingShipment` array
 - **FR-004**: `missingCost` is calculated by iterating through the `missingShipment` array
@@ -61,55 +61,55 @@ Criteria
 
 ### US-18.1 — Search For Customer Delivery Consistency Metrics
 #### Scenario: Search Results Relevant
-* **Given** a manager has navigated to the "Customer Delivery Grading" page
-* **When** the manager searches for a customer and provides a timespan and driver/customer name
+* **Given** a Warehouse Manager has navigated to the "Customer Delivery Grading" page
+* **When** the Warehouse Manager searches for a customer and provides a timespan and driver/customer name
 * **Then** delivery consistency metrics with matching names appear at the top, followed by partial matches
 * **And** there are no more than 10 search results
 #### Scenario: Correct Daily Customer Delivery Grading Metrics Shown
-* **Given** a manager has navigated to the "Customer Delivery Grading" page
-* **When** the manager searches for a customer and provides a timespan
+* **Given** a Warehouse Manager has navigated to the "Customer Delivery Grading" page
+* **When** the Warehouse Manager searches for a customer and provides a timespan
 * **Then** the items that appear show all four "Customer Delivery Grading" stats
 #### Scenario: Timespan Not Provided
-* **Given** a manager has navigated to the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has navigated to the "Customer Delivery Grading" page
 * **When** they search for a customer but do not provide a timespan
 * **Then** the System responds "Must specify the timeframe"
 #### Scenario: Neither Customer Nor Driver Name Provided
-* **Given** a manager has navigated to the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has navigated to the "Customer Delivery Grading" page
 * **When** they search for a customer but do not provide a customer name or driver name
 * **Then** the System responds "Must specify a customer name or driver name"
 
 
 ### US-18.2 — Sort Search Results Based On Consistency Metrics
 #### Scenario: Search Results Sorted By Missing Quantity In Ascending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Quantity" in ascending order
 * **Then** the search results are sorted by missing quantity from least to greatest
 #### Scenario: Search Results Sorted By Missing Quantity In Descending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Quantity" in descending order
 * **Then** the search results are sorted by missing quantity from greatest to least
 #### Scenario: Search Results Sorted By Missing Cost In Ascending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Cost" in ascending order
 * **Then** the search results are sorted by missing cost from least to greatest
 #### Scenario: Search Results Sorted By Missing Cost In Descending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Cost" in descending order
 * **Then** the search results are sorted by missing cost from greatest to least
 #### Scenario: Search Results Sorted By Missing Quantity Percentage In Ascending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Quantity Percentage" in ascending order
 * **Then** the search results are sorted by missing quantity percentage from least to greatest
 #### Scenario: Search Results Sorted By Missing Quantity Percentage In Descending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Quantity Percentage" in descending order
 * **Then** the search results are sorted by missing quantity percentage from greatest to least
 #### Scenario: Search Results Sorted By Missing Cost Percentage In Ascending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Cost Percentage" in ascending order
 * **Then** the search results are sorted by missing cost percentage from least to greatest
 #### Scenario: Search Results Sorted By Missing Cost Percentage In Descending Order
-* **Given** a manager has searched for a customer/driver on the "Customer Delivery Grading" page
+* **Given** a Warehouse Manager has searched for a customer/driver on the "Customer Delivery Grading" page
 * **When** they click the button to sort by "Missing Cost Percentage" in descending order
 * **Then** the search results are sorted by missing cost percentage from greatest to least
 
@@ -127,8 +127,8 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

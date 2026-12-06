@@ -62,7 +62,7 @@ Criteria
 - **FR-008**: search results MUST appear before 10 seconds have passed from the search query
 - **FR-007**: Only the fields completed in the edit form are actually saved to the object
 - **FR-008**: Only active objects are displayed in the UI
-- **FR-009**: Only inventory clerks are allowed to add, edit, or deactivate an `Item`
+- **FR-009**: Only inventory clerks and warehouse managers are allowed to add, edit, or deactivate an `Item`
 
 ## Key Entities
 - **Item**: While a Product is a description of a possible inventory item, an Item represents an individual package. An Item will be created every time a product is received.
@@ -86,19 +86,19 @@ Criteria
 
 ### US-2.1 — Add Items to Inventory
 #### Scenario: Item Successfully Added
-* **Given** An inventory clerk is authorized
+* **Given** An inventory clerk or warehouse manager is authorized
 * **And** a product exists
 * **When** the clerk enters an item specifying the product, serial number, and inventory slot
 * **Then** the inventory list updates correctly
 #### Scenario: Clerk cannot add Item with existing Serial Number
-* **Given** An inventory clerk is authorized
+* **Given** An inventory clerk or warehouse manager is authorized
 * **When** the clerk enters an item specifying the product, serial number, and inventory slot
 * **And** the serial number is already used
 * **Then** the system throws 'DuplicateException'
 
 ### US-2.2 — Search for Items in Inventory
 #### Scenario: Can Search for Items
-* **Given** an inventory clerk is authorized
+* **Given** an inventory clerk or warehouse manager is authorized
 * **And** the clerk searches for an item based on any of it's attributes except for `active`
 * **When** the clerk presses the search button
 * **Then** exact matches appear at the top, followed by partial matches
@@ -106,18 +106,18 @@ Criteria
 
 ### US-2.3 — Edit Items in Inventory
 #### Scenario: Item Successfully Updated
-* **Given** an inventory clerk is authorized and an item exists
+* **Given** an inventory clerk or warehouse manager is authorized and an item exists
 * **When** the clerk edits the item's information
 * **Then** the inventory list shows the correct item information
 #### Scenario: Clerk cannot change item to an in-use serial number
-* **Given** the inventory clerk is authorized and an item exists
+* **Given** the inventory clerk or warehouse manager is authorized and an item exists
 * **When** the clerk edits the item's information, changing the serial number of the product
 * **And** the serial number is already in use
 * **Then** the system throws 'DuplicateException'
 
 ### US-2.4 — Deactivate Items in Inventory
 #### Scenario: Clerk deactivates item
-* **Given** an inventory clerk is authorized and an item exists
+* **Given** an inventory clerk or warehouse manager is authorized and an item exists
 * **When** the clerk deactivates an item
 * **Then** `active` is changed to false
 * **And** the item no longer appears on the items page
@@ -138,10 +138,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Inventory Clerk` |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Inventory Clerk` or `Warehouse Manager` |
 | **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Inventory Clerk` |
 | **Create scope** | New `Item` objects can only be created by a user whose `req.user.employee.role` equals `Inventory Clerk` |
-| **Cross-user access** | A resource that is not accessible by a `Inventory Clerk` → `404` (not `403`) |
+| **Cross-user access** | A resource that is not accessible by a `Inventory Clerk`or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

@@ -59,7 +59,7 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: `totalQty` and `totalCost` are calculated based on `order`
+- **FR-001**: `totalQty` and `totalCost` are calculated by querying for `CustomerOrderLineItems` with matching `customerOrderIds`
 - **FR-002**: Only shipping clerks can search customer orders
 - **FR-003**: Only drivers can view the route
 - **FR-004**: The system MUST calculate the route by calculating the shortest trip between the current location and the available stops. It recalculates this at every stop
@@ -68,11 +68,12 @@ Criteria
 - **FR-007**: `fullShipmentDelivered` must change to false if missing shipment is recorded
 - **FR-008**: When the driver reports missing shipments, the UI should add more fields as the driver reports missing items, allowing the driver to report as many missing items as needed
 - **FR-009**: A `customerOrder` can only be searched by the `deliveryDate`, but it be a range of days
-- **FR-010**: `missingShipment` is initialized to the `order` list. The driver scans `Merchandise` as they deliver the customer order. The inputted `Merchandise` object (`input`) has a matching `Merchandise` object in the `missingMerchandise` list (`pendingDelivery`) based on the UPC. `pendingDelivery.cases` -= `input.cases`. If `pendingDelivery` equals 0 after the operation, remove the object from `missingMerchandise`
-- **FR-011**: There must be a function that can accept any sized `Merchandise` list. It checks that list against the current `missingMerchandise` list and checks `Merchandise` off based on the `Merchandise` passed as an argument.
+- **FR-010**: The driver scans `CustomerOrderLineItem` as they deliver the customer order, which is stored in a temporary array `orders`. The `CustomerOrderLineItems` for the `CustomerOrder` is retrieved using `CustomerOrderLineItem.customerOrderId`. If the inputted `CustomerOrderLineItem` object (`input`) has a matching `CustomerOrderLineItem` object in the `missingOrderLineItem` list (`pendingDelivery`) based on the UPC. Perform`pendingDelivery.cases` -= `input.cases`. If `pendingDelivery` is <= 0 after the operation, do not add the object as a `MissingCustomerOrderLineItem`. Otherwise, add the object as a `MissingCustomerOrderLineItem` with `cases` = `pendingDelivery.cases` -= `input.cases`.
+- **FR-011**: The missing shipment (items not delivered) for a customer order will be retrieved by querying `MissingCustomerOrderLineItem` for objects with matching `customerOrderID`.
 - **FR-012**: `companyId` is automatically assigned based on the `companyId` of the employee who sent the customer the invite.
 - **FR-013**: `orderDelivered` indicates whether the route is finished and the full order is delivered. There can be missing shipment, it just indicates that the driver has completed the shipment.
 - **FR-014**: When the route is generated, the user must enter the driver, which changes the attribute `CustomerOrder.driver`
+- **FR-009**: When the user adds an item to the `order[]` list in Screen Requirements, a `CustomerOrderLineItem` is created with the specified attributes
 
 ## Key Entities
 - **Customer Route**: Displays the route the driver will use to deliver the shipment
@@ -88,20 +89,17 @@ Criteria
 ### `CustomerOrder` table
 | Field | Type | Rules |
 |-------|------|-------|
-| `orderName` | STRING(50) |
 | `orderDate` | STRING(20) | Required |
 | `customerId` | CUSTOMER | Required |
-| `order` | MERCHANDISE LIST | Required |
-| `totalQty` | INTEGER | Default 0; based on `order` |
-| `totalCost` | DOUBLE | Default 0; rounded to two decimal places; based on `order` |
+| `totalQty` | INTEGER | Default 0; based on `CustomerOrderLineItem` objects queried |
+| `totalCost` | DOUBLE | Default 0; rounded to two decimal places; based on `CustomerOrderLineItem` objects queried |
 | `authorizer` | STRING(20) |
 | `deliveryDate` | STRING(20) |
 | `driver` | STRING(50) | Default "" |
 | `fullShipmentDelivered` | BOOLEAN | Default true |
 | `orderDelivered` | BOOLEAN | Default false |
-| `missingShipment` | MERCHANDISE LIST | 
-| `totalQtyMissing` | INTEGER | Default 0; based on `missingShipment` |
-| `totalCostMissing` | DOUBLE | Default 0; rounded to two decimal places; based on `missingShipment` |
+| `totalQtyMissing` | INTEGER | Default 0; based on `CustomerOrderLineItem` objects queried |
+| `totalCostMissing` | DOUBLE | Default 0; rounded to two decimal places; based on `CustomerOrderLineItem` objects queried |
 | `companyId` | INTEGER | Required, automatically generated based off of current session |
 | `id` | INTEGER PK | Auto-increment |
 | `active` | BOOLEAN | Default false |
@@ -172,7 +170,7 @@ Criteria
 #### Scenario: Customer Order Successfully Deactivated
 * **Given** a shipping clerk is logged in and authorized
 * **When** the clerk selects a Customer Order and presses the "Deactivate" button
-* **Then** the System responds "[customer order name] is deactivated"
+* **Then** the System responds "Customer Order [`CustomerOrder.id`] is deactivated"
 * **And** `active` is set to false and the customer order no longer appears on the customer order page
 
 # Assumptions
@@ -189,10 +187,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Create scope** | New `CustomerOrder` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Shipping Clerk` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Create scope** | New `CustomerOrder` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Shipping Clerk` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |
@@ -208,7 +206,6 @@ controller |
 **Create request body:**
 ```json
 {
-  "orderName": "Shoe Order",
   "orderDate": "10/25/2024",
   "customerId": 3,
   "order": [
@@ -260,7 +257,6 @@ controller |
 Success response ( 200 / 201 ):
 ```json
 {
-  "orderName": "Shoe Order",
   "orderDate": "10/25/2024",
   "customerId": 3,
   "order": [
@@ -326,7 +322,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Primary Action:** **Add New Customer Order** `add` - opens the creation dialog/form
 - **Fields & Controls:**
     - Search input with `aria-label="Search Customer Orders"`
-    - Table/Grid displaying `orderName`, `orderDate`, `totalQty`, `totalCost`, `authorizer`, `totalQtyMissing`, and `totalCostMissing`
+    - Table/Grid displaying `orderDate`, `totalQty`, `totalCost`, `authorizer`, `totalQtyMissing`, and `totalCostMissing`
     - Item row actions: **Edit** (`aria-label="Edit Customer Order"`), **Deactivate** (`aria-label="Deactivate Customer Order"`)
 - **Empty state:** "No Customer Orders found. Click 'Add New Customer Order' to get started."
 - **Loading / error:** Displays skeleton table while fetching; `<v-alert type="error">` with message "Failed to load Customer Orders. Please refresh." on network or server failure.
@@ -339,15 +335,14 @@ Not found / not owned: 404 (do not use 403 )
 - **Heading / Purpose:** "[Create/Edit] Customer Order" - allows users to specify properties for a Customer Order.
 - **Primary action** **"Save Customer Orders"** `save` - validates inputs and submits `POST`/`PUT` payload.
 - **Fields & Controls:**
-    - Input field: `orderName` (required, text) with `aria-label="Order Name"`
     - Input field: `orderDate` (required, text) with `aria-label="Order Date"`
     - Searchable dropdown (combobox): `Customer.id` (required, queries `GET /warehouse/customers?search={input}`, displays `[id] - [Customer Name]`, stores `id` in `CustomerOrder` object) with `aria-label="Customer Search"`
     - Repeating group: `order[]` (required, minimum 1 item; dynamically added/removed)
-        - Searchable dropdown (combobox): `order[].productSku` (required, queries `GET /warehouse/CommonItems?search={input}`, displays `[SKU] - [Product Name]`, stores `sku` in `Merchandise` object) with `aria-label="Product Search"`
+        - Searchable dropdown (combobox): `order[].productSku` (required, queries `GET /warehouse/CommonItems?search={input}`, displays `[SKU] - [Product Name]`, stores `sku` in `OrderLineItem` object) with `aria-label="Product Search"`
         - Input field: `order[].cases` (required, integer, min 1) with `aria-label="Number of Cases"`
         - Input field: `order[].qtyPerCase` (required, integer, min 1) with `aria-label="Quantity Per Case"`
         - Input field: `order[].price` (required, decimal, min 0.01) with `aria-label="Unit Price"`
-    - Button: `removeMerchandise` (removes this row from `order[]`) with `aria-label="Remove Merchandise Item"`
+    - Button: `removeOrderLineItem` (removes this row from `order[]`) with `aria-label="RemoveOrderLineItemItem"`
     - Input field: `authorizer` (required, text) with `aria-label="Authorizer"`
     - Input field: `deliveryDate` (required, text) with `aria-label="Delivery Date"`
     - Checkbox: `active` (optional, boolean, defaults to checked) with `aria-label="Active"`
@@ -361,7 +356,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Heading / Purpose:** "Customer Delivery Route" - displays all matching Customer Orders.
 - **Primary Action:** **Generate quickest route** `generate` - displays the quickest route by listing the addresses sequentially, with the first address to visit at the beginning
 - **Fields & Controls:**
-    - Searchable dropdown (combobox): `stops[].id` (required, queries `GET /warehouse/CustomerOrders?search={input}`, displays `[ID] - [Customer Order Name]`, stores `getCustomer(CustomerOrder.customerId).getAddress()` in `Customer Route` object) with `aria-label="Customer Order Search"`
+    - Searchable dropdown (combobox): `stops[].id` (required, queries `GET /warehouse/CustomerOrders?search={input}`, displays `Customer Order [`CustomerOrder.id`] stores `getCustomer(CustomerOrder.customerId).getAddress()` in `Customer Route` object) with `aria-label="Customer Order Search"`
     - Input field: `driver` (required, text) with `aria-label="Driver"`
 - **Loading / error:** Displays skeleton table while fetching; `<v-alert type="error">` with message "Failed to load stops. Please refresh." on network or server failure.
 **App chrome:**

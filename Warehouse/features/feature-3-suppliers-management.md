@@ -51,7 +51,7 @@ Criteria
 ### Functional Requirements
 - **FR-001**: System MUST NOT allow duplicates of `supplierNumber`
 - **FR-002**: supplierNumber MUST NOT increment when the suppliers are edited
-- **FR-002**: System MUST NOT allow duplicate IP addresses
+- **FR-002**: System MUST NOT allow duplicate mailing addresses
 - **FR-003**: ONLY inventory clerks, shipping clerks, and management are ALLOWED to edit, update and deactivate suppliers
 - **FR-004**: Search results MUST appear before 10 seconds have passed from the search query
 - **FR-005**: Search results by name pull up any suppliers with the search phrase somewhere in the name
@@ -65,18 +65,13 @@ Criteria
 - **Suppliers**: Contains the information necessary to recognize and contact suppliers
 
 ## Data Model Requirements
-### `SuppliersList` table
-| Field | Type | Rules |
-|-------|------|-------|
-| `list` | SUPPLIERS LIST | Required |
-| `numOfSuppliers` | INTEGER | Auto-increment |
 
 ### `Supplier` table
 | Field | Type | Rules |
 |-------|------|-------|
 | `name` | STRING(50) | Required |
 | `supplierNumber` | INTEGER PK | Auto-increment |
-| `ipAddress` | STRING(20) | Required, unique |
+| `address` | STRING(50) | Required |
 | `contactInfo` | STRING(100) | Required |
 | `industry` | STRING(50) | Required |
 | `supplierDescription` | STRING(100) | Required |
@@ -92,11 +87,11 @@ Criteria
 * **When** the "Add Supplier" form is filled out and submitted
 * **Then** the System responds "Supplier successfully added"
 * **And** the supplier and their info are now visible on the "Suppliers" page
-#### Scenario: IP Address Already Taken
+#### Scenario: Mailing Address Already Taken
 * **Given** an inventory/shipping clerk is logged in and authorized
 * **When** the "Add Supplier" form is filled out and submitted
-* **And** the IP Address in the submitted form is already recorded for another supplier
-* **Then** the System responds "IP Address already being used."
+* **And** the Mailing Address in the submitted form is already recorded for another supplier
+* **Then** the System responds "Mailing Address already being used."
 * **And** the supplier's info is not recorded
 
 ### US-3.2 — Edit suppliers
@@ -105,10 +100,10 @@ Criteria
 * **When** the "Edit Supplier" form is filled out and submitted
 * **Then** the System responds "Supplier successfully edited"
 * **And** the supplier's updated info is now visible on the "Suppliers" page
-#### Scenario: IP Address Already Taken
+#### Scenario: Mailing Address Already Taken
 * **Given** an inventory/shipping clerk is logged in and authorized
 * **When** the "Edit Supplier" form is filled out and submitted
-* **And** the IP Address in the submitted form is already recorded for another supplier
+* **And** the Mailing Address in the submitted form is already recorded for another supplier
 * **Then** the System responds "IP Address already being used."
 * **And** the supplier's info is not recorded
 
@@ -141,10 +136,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Inventory Clerk`, `Shipping Clerk`, or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Inventory Clerk`, `Shipping Clerk`, or `Manager` |
-| **Create scope** | New `Supplier` objects can only be created by a user whose `req.user.employee.role` equals `Inventory Clerk`, `Shipping Clerk`, or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Inventory Clerk`, `Shipping Clerk`, or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk`, `Warehouse Manager`, or `Company Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk`, or `Warehouse Manager` |
+| **Create scope** | New `Supplier` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk`, or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Shipping Clerk`, or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |
@@ -161,7 +156,7 @@ controller |
 ```json
 {
   "name": "Gatorade",
-  "ipAddress": "122.140.201.66",
+  "address": "Somewhere in Some Street In Some State",
   "contactInfo": "Email: gatorade@gmail.com",
   "industry": "Hydration Drinks",
   "supplierDescription": "Powering the next generation of atheletes or something",
@@ -172,7 +167,7 @@ Success response ( 200 / 201 ):
 ```json
 {
   "name": "Gatorade",
-  "ipAddress": "122.140.201.66",
+  "address": "Somewhere in Some Street In Some State",
   "contactInfo": "Email: gatorade@gmail.com",
   "industry": "Hydration Drinks",
   "supplierDescription": "Powering the next generation of atheletes or something",
@@ -183,7 +178,7 @@ Success response ( 200 / 201 ):
 
 Error response: 
 * 400 Bad Request (Duplicate Entry):
-  { "message": "IP address already in use" }
+  { "message": "Mailing address already in use" }
 * 400 Bad Request (Empty Required Fields):
   { "message": "Required fields are not filled out by user" }
 
@@ -210,7 +205,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Primary action** **"Save Supplier"** `save` - validates inputs and submits `POST`/`PUT` payload.
 - **Fields & Controls:**
     - Input field: `name` (required, text) with `aria-label="Name"`
-    - Input field: `ipAddress` (required, text) with `aria-label="IP Address"`
+    - Input field: `ipAddress` (required, text) with `aria-label="Address"`
     - Input field: `contactInfo` (required, text) with `aria-label="Contact Info"`
     - Input field: `industry` (required, text) with `aria-label="Industry"`
     - Input field: `supplierDescription` (required, text) with `aria-label="Supplier Description"`

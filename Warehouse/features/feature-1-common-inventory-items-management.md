@@ -38,7 +38,7 @@ Criteria
 Criteria
 
 ### US-1.4: Search Products By Name or UPC
-**As a** inventory clerk or shipping clerk
+**As a** inventory clerk
 **I want to** be able to easily find the information of a certain product
 **So that** I can access product information when I need to
 
@@ -86,12 +86,6 @@ Criteria
 | `unitPrice` | DOUBLE | Required |
 | `totalPrice` | DOUBLE | Equals `qtyPerCase` * `unitPrice` |
 
-### `CommonItems` table
-| Field | Type | Rules |
-|-------|------|-------|
-| `products` | PRODUCT LIST | Required |
-| `productCount` | INTEGER | Auto-increment with additions to `products` |
-
 
 ## Acceptance Criteria
 
@@ -128,7 +122,7 @@ Criteria
 
 ### US-1.4 — Search Products By Name or UPC
 #### Scenario: Relevant Search Results appear
-* **Given** an inventory clerk or shipping clerk is logged in and authorized
+* **Given** an inventory clerk is logged in and authorized
 * **When** they search for a `Product` by any of its attributes except for `primarySupplier` or `active`
 * **Then** exact matches appear first, followed by partial matches
 * **And** there are at max 20 search results
@@ -147,10 +141,10 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Inventory Clerk` or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Inventory Clerk` or `Manager` |
-| **Create scope** | New `Product` objects can only be created by a user whose `req.user.employee.role` equals `Inventory Clerk` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Inventory Clerk` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Inventory Clerk`, `Supplier Clerk`, or `Warehouse Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Inventory Clerk`|
+| **Create scope** | New `Product` objects can only be created by a user whose `req.user.employee.role` equals `Inventory Clerk` |
+| **Cross-user access** | A resource that is not accessible by a `Inventory Clerk` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

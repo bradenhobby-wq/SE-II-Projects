@@ -28,15 +28,15 @@ Adopt a **classic client–server split** with a **stateless REST API** and **se
 | **Transport** | JSON over HTTPS; API base path `/warehouse/` |
 | **Auth** | Username + password; bcrypt hashes; **JWT + Session table** (token stored server-side, revocable on logout) |
 | **Client session hint** | Login response stored in `localStorage` key `user`; axios attaches `Authorization: Bearer <token>` on every request |
-| **Authorization** | `authenticate` middleware sets `req.user.id`; all list/todo queries filter by `role`; create writes use `req.user.role`, never body; cross-user access returns **404** (not 403) |
+| **Authorization** | `authenticate` middleware sets `req.user.id`; all queries filter by `warehouse.id`; create writes use `warehouse.id`, never body; cross-user access returns **404** (not 403) |
 | **Repo layout** | Monorepo: `frontend/` + `backend/` + `features/` specs |
 
 ```text
 Browser (Vue SPA)                    Express API                 MySQL
 ─────────────────                    ───────────                 ─────
 localStorage["user"]  ──Bearer──►   authenticate middleware  ──► sessions, users
-router guards (UI)                   controllers + auth helpers    lists, todos
-                                     userId in every WHERE clause
+router guards (UI)                   controllers + auth helpers    products, orders
+                                     warehouseId in every WHERE clause
 ```
 
 **Invariants** (must hold in every feature):
@@ -66,7 +66,7 @@ router guards (UI)                   controllers + auth helpers    lists, todos
 
 | Option | Why not |
 |--------|---------|
-| **localStorage-only todos (no backend)** | No shared database, no real multi-user isolation, does not match course API/testing goals. |
+| **localStorage-only, no backend** | No shared database, cannot use API. |
 | **JWT in cookie only, no Session table** | Harder to revoke on logout; server cannot invalidate a stolen token without extra infrastructure. |
 | **GraphQL or tRPC** | Heavier stack; REST + flat JSON matches existing rules and Agility export simplicity. |
 | **403 Forbidden on cross-user IDs** | Leaks that a resource exists; **404** treats pages outside the user's access as not found (see `security.mdc`). |

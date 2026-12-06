@@ -8,7 +8,7 @@
 
 ## User Stories
 ### US-16.1: Search For Items Sales Performance Within A Timeframe
-**As a** employee with the "Manager" or "Company Manager" role
+**As a** employee with the "Warehouse Manager" or "Company Manager" role
 **I want to** be able to search for an item's sales performance within a timeframe
 **So that** I can check how well an item is selling
 
@@ -19,7 +19,7 @@ Criteria
 
 
 ### US-16.2: Sort Items Sales Performance Within A Timeframe
-**As a** employee with the "Manager" or "Company Manager" role
+**As a** employee with the "Warehouse Manager" or "Company Manager" role
 **I want to** sort item search results based on sales performance within a timeframe
 **So that** I can compare comparable products
 
@@ -30,7 +30,7 @@ Criteria
 
 ## Requirements
 ### Functional Requirements
-- **FR-001**: System MUST only allow employees with the role "Manager" or "Company Manager" to view Sales Performance
+- **FR-001**: System MUST only allow employees with the role "Warehouse Manager" or "Company Manager" to view Sales Performance
 - **FR-002**: "Sales Performance" can mean 1) Revenue from the product 2) Number of days with less than 50% of the min stock in stock 3) Number of days with less than 25% of the min stock in stock
 - **FR-003**: The search results must be sortable by any of the above three criteria
 - **FR-004**: Each of the sales performance criteria must be sortable either from greatest to least or least to greatest
@@ -59,42 +59,42 @@ Criteria
 
 ### US-16.1 — Search For An Item's Sales Performance Within A Timeframe
 #### Scenario: Search Results Relevant
-* **Given** a manager has navigated to the "Sales Performance" page
-* **When** the manager searches for an item by name within a certain timespan
+* **Given** a Warehouse Manager has navigated to the "Sales Performance" page
+* **When** the Warehouse Manager searches for an item by name within a certain timespan
 * **Then** exact matches for that product name appear at the top, followed by partial matches
 * **And** there are no more than 20 search results
 #### Scenario: Correct Daily Sales Performance Metrics Shown
-* **Given** a manager has navigated to the "Sales Performance" page
-* **When** the manager searches for an item by name within a certain timespan
+* **Given** a Warehouse Manager has navigated to the "Sales Performance" page
+* **When** the Warehouse Manager searches for an item by name within a certain timespan
 * **Then** the items that appear show all three "Sales Performance" stats
 #### Scenario: Name Or Timeframe Not Provided
-* **Given** a manager has navigated to the "Sales Performance" page
+* **Given** a Warehouse Manager has navigated to the "Sales Performance" page
 * **When** they search for an item by name but do not provide a timespan
 * **Then** the System responds "Must specify the timeframe"
 
 ### US-16.2 — Sort Items Sales Performance Within A Timeframe
 #### Scenario: Search Results Sorted By Revenue In Ascending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Revenue" in ascending order
 * **Then** the search results are sorted by revenue from least to greatest
 #### Scenario: Search Results Sorted By Revenue In Descending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Revenue" in descending order
 * **Then** the search results are sorted by revenue from greatest to least
 #### Scenario: Search Results Sorted By Days Under Half Stock In Ascending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Days under half stock" in ascending order
 * **Then** the search results are sorted by days under half stock from least to greatest
 #### Scenario: Search Results Sorted By Days Under Half Stock In Descending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Days under half stock" in descending order
 * **Then** the search results are sorted by days under half stock from greatest to least
 #### Scenario: Search Results Sorted By Days Under Quarter Stock In Ascending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Days under quarter stock" in ascending order
 * **Then** the search results are sorted by days under quarter stock from least to greatest
 #### Scenario: Search Results Sorted By Days Under Quarter Stock In Descending Order
-* **Given** a manager has searched for an item on the "Sales Performance" page
+* **Given** a Warehouse Manager has searched for an item on the "Sales Performance" page
 * **When** they click the button to sort by "Days under quarter stock" in descending order
 * **Then** the search results are sorted by days under quarter stock from greatest to least
 
@@ -112,8 +112,8 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Manager` |
-| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Manager` → `404` (not `403`) |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Company Manager` or `Warehouse Manager` |
+| **Cross-user access** | A resource that is not accessible by a `Company Manager` or `Warehouse Manager` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
 controller |

@@ -10,17 +10,31 @@ Deployment_Node(userPc, "User PC", "Developer / end-user computer") {
   Container(spa, "Web SPA", "Browser + Vue", "Loaded from Apache; runs on the user PC.")
 }
 
+Deployment_Node(driverDevice, "Driver Device", "Mobile phone / tablet") {
+  Container(driverApp, "Driver Web App", "Mobile Browser + Vue", "Delivery routes and proof of delivery.")
+}
+
+Deployment_Node(warehouseTerminal, "Warehouse Worker Device", "Handheld scanner / workstation") {
+  Container(workerApp, "Warehouse Web App", "Browser + Vue", "Picking, packing, and receiving.")
+}
+
 Deployment_Node(webServer, "Web Server", "Classroom or CI deploy host") {
   Container(staticAssets, "Static Assets", "Apache", "Built Vue dist and .htaccess.")
   Container(api, "API", "Node.js + Express", "REST /warehouse on port 3200.")
-  ContainerDb(db, "Database", "MySQL", "Users, sessions, lists, and todos.")
+  ContainerDb(db, "Database", "MySQL", "Products, orders, suppliers, customers.")
 }
 
 Rel(staticAssets, spa, "Serves", "HTTPS")
+Rel(staticAssets, driverApp, "Serves", "HTTPS")
+Rel(staticAssets, workerApp, "Serves", "HTTPS")
+
 Rel(spa, api, "JSON", "Bearer JWT")
+Rel(driverApp, api, "JSON", "Bearer JWT")
+Rel(workerApp, api, "JSON", "Bearer JWT")
+
 Rel(api, db, "SQL", "TCP")
 
-UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="2")
+UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="3")
 UpdateRelStyle(staticAssets, spa, $offsetY="-20")
 UpdateRelStyle(spa, api, $offsetY="-15")
 UpdateRelStyle(api, db, $offsetX="15")

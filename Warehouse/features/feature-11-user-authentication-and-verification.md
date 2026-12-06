@@ -56,9 +56,9 @@ Criteria
 - **FR-004**: When the user does not have a active app on an active device, `active` becomes false. I.e., when the laptop is closed or the app is clicked off of, `active` becomes false.
 - **FR-005**: When `active` is false, set `lastLogonTime` to `currentTime`
 - **FR-006**: If no user exists in the current session, the system shows the login screen.
-- **FR-007**: The "Manager," "Shipping Clerk," "Inventory Clerk," "Warehouse Worker," and "Driver" pages should be empty and deleted after this feature is programmed. The pages only exist to make sure the verification is functional
+- **FR-007**: The "Warehouse Manager," "Shipping Clerk," "Inventory Clerk," "Warehouse Worker," and "Driver" pages should be empty and deleted after this feature is programmed. The pages only exist to make sure the verification is functional
 - **FR-008**: Pages accessible by a certain role MUST only be viewable by that role. It is not enough for other roles to not be able to go to that page, it should not appear on their side at all
-- **FR-009**: The "Manager" page is only accessible by an `Employee` with the `Employee.role` "Manager"
+- **FR-009**: The "Warehouse Manager" page is only accessible by an `Employee` with the `Employee.role` "Warehouse Manager"
 - **FR-010**: The "Shipping Clerk" page is only accessible by an `Employee` with the `Employee.role` "Shipping Clerk"
 - **FR-011**: The "Inventory Clerk" page is only accessible by an `Employee` with the `Employee.role` "Inventory Clerk"
 - **FR-012**: The "Warehouse Worker" page is only accessible by an `Employee` with the `Employee.role` "Warehouse Worker"
@@ -68,7 +68,7 @@ Criteria
 - **FR-016**: Each dummy page will have a list of `TestingObject` objects. Each page will be able to add, edit, and view the list of `TestingObject`. These objects have no purpose other than testing that the results are saved to the pages. Plus, they provide non-sensitive data for offensive penetration testing.
 - **FR-017**: The password MUST have one uppercase letter, one lowercase letter, one special character, one number, and at least fifteen total characters. If the password doesn't have this, the system MUST NOT let the employee create their password
 - **FR-018**: The employee must enter a verification code from their email to first create their password
-- **FR-019**: Company Managers do not have the same access as Warehouse Managers. Company Managers only have access to their Warehouses
+- **FR-019**: Company Managers do not have the same access as Warehouse Warehouse Managers. Company Managers only have access to their Warehouses
 - **FR-020**: A `Customer` is only given access to the Customer Orders page and no analytics.
 - **FR-021**: To deactivate a `TestingObject`, change `active` to false
 - **FR-022**: `finishingOrder` and `orderId` do not have any purpose currently. Just ensure that the program can change them easily. They will be set in Feature 15, Customer Self Service Ordering.
@@ -211,13 +211,13 @@ controller |
 | `PUT` | `/warehouse/temporary/driver/:id` | Yes | Edit an existing `TestingObject` object |
 | `POST` | `/warehouse/temporary/driver/:id` | Yes | Create a `TestingObject` object |
 
-| `GET` | `/warehouse/temporary/CompanyManager/:id` | Yes | Retrieve all `TestingObject` objects matching search query |
-| `PUT` | `/warehouse/temporary/CompanyManager/:id` | Yes | Edit an existing `Testing` object |
-| `POST` | `/warehouse/temporary/CompanyManager/:id` | Yes | Create a `TestingObject` |
+| `GET` | `/warehouse/temporary/CompanyWarehouse Manager/:id` | Yes | Retrieve all `TestingObject` objects matching search query |
+| `PUT` | `/warehouse/temporary/CompanyWarehouse Manager/:id` | Yes | Edit an existing `Testing` object |
+| `POST` | `/warehouse/temporary/CompanyWarehouse Manager/:id` | Yes | Create a `TestingObject` |
 
-| `GET` | `/warehouse/temporary/Manager/:id` | Yes | Retrieve all `Testing` objects matching search query |
-| `PUT` | `/warehouse/temporary/Manager/:id` | Yes | Edit an existing `Testing` object |
-| `POST` | `/warehouse/temporary/Manager/:id` | Yes | Create a `TestingObject` |
+| `GET` | `/warehouse/temporary/Warehouse Manager/:id` | Yes | Retrieve all `Testing` objects matching search query |
+| `PUT` | `/warehouse/temporary/Warehouse Manager/:id` | Yes | Edit an existing `Testing` object |
+| `POST` | `/warehouse/temporary/Warehouse Manager/:id` | Yes | Create a `TestingObject` |
 
 | `GET` | `/warehouse/temporary/Customer/:id` | Yes | Retrieve all `Testing` objects matching search query |
 | `PUT` | `/warehouse/temporary/Customer/:id` | Yes | Edit an existing `Testing` object |

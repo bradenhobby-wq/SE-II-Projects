@@ -4,11 +4,11 @@
 **Status:** Draft
 **Created:** 2026-10-07
 **Input:** Maintains the receiving of shipments - both verifying that the right items were received and putting those items away
-**Depends on:** [Feature 4 — supplier order maintenance](feature-4-supplier-order-maintenance.md) [Feature 5 — bill of lading maintenance](feature-5-bill-of-lading-maintenance.md) [Feature 10 — Merchandise Management](feature-10-merchandise-management.md) [Feature 11 - User Authentication And Verification](feature-11-user-authentication-and-verification.md)
+**Depends on:** [Feature 4 — supplier order maintenance](feature-4-supplier-order-maintenance.md) [Feature 5 — bill of lading maintenance](feature-5-bill-of-lading-maintenance.md) [Feature 10 —OrderLineItemManagement](feature-10-order line item-management.md) [Feature 11 - User Authentication And Verification](feature-11-user-authentication-and-verification.md)
 
 ## User Stories
 ### US-6.1: Add Received Orders
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** add a `ReceivedOrder`
 **So that** I can keep our shipping log updated
 
@@ -18,7 +18,7 @@
 Criteria
 
 ### US-6.2: Verify Shipment
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** verify that the bill of lading matches the supplier order
 **So that** we know if we received everything we ordered
 
@@ -38,7 +38,7 @@ Criteria
 Criteria
 
 ### US-6.4: See Missing Items
-**As a** shipping clerk
+**As a** shipping clerk or warehouse manager
 **I want to** see which items were missing from the shipment, if any
 **So that** I can check the reliability of suppliers
 
@@ -65,15 +65,15 @@ Criteria
 - **FR-003**: `optimizedRoute` will contain a list of aisle numbers row by row with the names of items on each row
 - **FR-004**: The optimized route must show the aisles closest to the receiving door first. As the user scrolls down, they see the furthest aisles
 - **FR-005**: Only aisles that are being stocked with items from the shipment show up on the optimized route
-- **FR-006**: Verify that `BillOfLading.orderNumber` matches `SupplierOrder.orderNumber` when calling `ReceivedOrder.compare` 
+- **FR-006**: Verify that `BillOfLading.poNumber` matches `SupplierOrder.poNumber` when calling `ReceivedOrder.compare` 
 - **FR-007**: `receivingDoor`, `order`, and `bill` are required to create a `ReceivedOrder`
-- **FR-008**: Only shipping clerks can edit, deactivate, or search received orders
+- **FR-008**: Only shipping clerks and warehouse managers can edit, deactivate, or search received orders
 - **FR-009**: When displaying the missing items, at least the unit cost, quantity, total cost, and name must be displayed for each item
 - **FR-010**: Only the fields completed in the edit form are actually saved to the object
 - **FR-011**: Only active objects are displayed in the UI
 - **FR-012**: When a `ReceivedOrder` is created, it is added to the `receivedOrderHistory` list in the matching `Supplier`, i.e. the `Supplier` in the `SupplierOrder` form used to create the `ReceivedOrder`
 - **FR-013**: `missingShipment` is created by comparing the `SupplierOrder` and `BillOfLading` matching the stored IDs. The iteration process is described in FR-014.
-- **FR-014**: Each `Merchandise` object in `SupplierOrder` is added to `missingShipment`. When iterating through the `BillOfLading`, the corresponding `Merchandise` object is modified in `missingShipment`, exact matches only. The `totalQty` of the merchandise in Bill of Lading is subtracted from the `totalQty` of the matching merchandise in Supplier Order. If the result is <= 0, the `Merchandise` object is removed from `missingShipment`
+- **FR-014**: The `totalQty` of the order line item in the matching Bill of Lading Order Line Item (retrieved using `BillOfLadingLineItem.supplierOrderId`) is subtracted from the `totalQty` of the matching order line item (retrieved using `SupplierOrderLineItem.supplierOrderId`). If the result is <= 0, the `MissingSupplierOrderLineItem` object is not created
 
 ## Key Entities
 - **ReceivedOrder**: Used to verify that all items were received on shipment and to assist warehouse worker is putting up the received shipment
@@ -85,7 +85,6 @@ Criteria
 | `billOfLadingNumber` | INTEGER | Required |
 | `receivingDoor` | STRING(20) | Required |
 | `fullShipmentReceived` | BOOLEAN | Default true |
-| `missingShipment` | MERCHANDISE LIST | Dynamically sized |
 | `optimizedRoute` | STRING LIST | See FR-002 through FR-005 |
 | `id` | INTEGER PK | Auto-increment |
 
@@ -166,9 +165,9 @@ Criteria
 The user can access any object that their role is allowed to access. A role is allowed to access certain objects, but they can access any one of those objects (under their warehouse and company, of course).
 | Rule | Requirement |
 |------|-------------|
-| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
-| **Create scope** | New `Recieved Order` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Manager` |
+| **Read scope** | Filter query to only return data when `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Write scope** | Allow update/delete only when `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
+| **Create scope** | New `Recieved Order` objects can only be created by a user whose `req.user.employee.role` equals `Shipping Clerk` or `Warehouse Manager` |
 | **Cross-user access** | A resource that is not accessible by a `Shipping Clerk` → `404` (not `403`) |
 | **UI scope** | UI shows only data returned for the signed-in user |
 | **Implementation** | Shared helper in `app/authorization/` — do not duplicate scope in every
@@ -219,7 +218,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Primary Action:** **Add New Received Order** `add` - opens the creation dialog/form
 - **Fields & Controls:**
     - Search input with `aria-label="Search Received Orders"`
-    - Table/Grid displaying `fullShipmentRecieved`, `SupplierOrder.orderName` (retrieved using `supplierOrderNumber`), `BillOfLading.ordername` (retrieved using `billOfLadingNumber`), and `missingShipment.totalPrice`
+    - Table/Grid displaying `fullShipmentRecieved`, `SupplierOrder.name` (`SupplierOrder` retrieved using `supplierOrderNumber`, `Supplier` retrieved using `supplierNumber`), `BillOfLading.ordername` (retrieved using `billOfLadingNumber`), and `missingShipment.totalPrice`
     - Item row actions: **Edit** (`aria-label="Edit Received Order"`),
 - **Empty state:** "No Received Orders found. Click 'Add New Received Order' to get started."
 - **Loading / error:** Displays skeleton table while fetching; `<v-alert type="error">` with message "Failed to load Received Orders. Please refresh." on network or server failure.
@@ -232,8 +231,7 @@ Not found / not owned: 404 (do not use 403 )
 - **Heading / Purpose:** "Create/Edit Received Order" - allows users to specify properties for a Received Order.
 - **Primary action** **"Save Received Order"** `save` - validates inputs and submits `POST`/`PUT` payload.
 - **Fields & Controls:**
-    - Input field: `supplierOrderNumber` (required, text) with `aria-label="Supplier Order Number"`
-    - Input field: `billOfLadingNumber` (required, text) with `aria-label="Bill of Lading Number"`
+    - Input field: `poNumber` (required, text) with `aria-label="PO Number"`
     - Input field: `receivingDoor` (required, text) with `aria-label="Receiving Door"`
     - Checkbox: `active` (optional, boolean, defaults to checked) with `aria-label="Active"`
     - Secondary action: **"Cancel"** button - routes back to `/app/ReceivedOrders`
@@ -255,5 +253,5 @@ Not found / not owned: 404 (do not use 403 )
 
 
 ## Out of Scope
-* Displaying the optimized route on the worker's device/laptop/tablet
+* Displaying the optimized route on the worker's device/laptop/tablet. We just need to get the route generated as a string displayed on the console (using System.out.println or something) for now.
 * Analysis on supplier shipping consistency ([Feature 17](./feature-17-supplier-reliability-grading.md))
